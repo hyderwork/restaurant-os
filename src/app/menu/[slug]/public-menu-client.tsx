@@ -7,7 +7,7 @@ type Category={id:string;name:string;description:string|null;products:Product[]}
 type MenuData={restaurant:{id:string;name:string;slug:string;currency:string;logo_url?:string|null};table:{id:string;number:string;name:string|null;status:string}|null;categories:Category[]};
 type CartLine={product:Product;quantity:number;note:string};
 type TrackingData={order_id:string;order_number:number;status:string;total:number;payment_received:boolean;payment_method:string|null;feedback_submitted:boolean;feedback_rating:number|null;cancellation_reason:string|null};
-function OrderTracking({slug,order,onBack,menu,tableId,qrToken}:{slug:string;order:any;onBack:()=>void;menu:MenuData|null;tableId:string;qrToken:string}){
+export function OrderTracking({slug,order,onBack,menu,tableId,qrToken}:{slug:string;order:any;onBack:()=>void;menu:MenuData|null;tableId:string;qrToken:string}){
  const [data,setData]=useState<TrackingData|null>(null);const [rating,setRating]=useState(0);const [comment,setComment]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [popupDismissed,setPopupDismissed]=useState(false);const [showAddons,setShowAddons]=useState(false);const [addonCart,setAddonCart]=useState<Record<string,number>>({});const [addonBusy,setAddonBusy]=useState(false);const [addonMessage,setAddonMessage]=useState("");const [showCancel,setShowCancel]=useState(false);const [cancelReason,setCancelReason]=useState("");const [cancelBusy,setCancelBusy]=useState(false);const [cancelMessage,setCancelMessage]=useState("");const supabase=createClient();
  useEffect(()=>{
    let live=true;
