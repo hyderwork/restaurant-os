@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
-import {ArrowRight,ArrowUpRight,BarChart3,Check,ChefHat,ChevronDown,ClipboardList,Layers3,MoveUpRight,Play, QrCode,Sparkles,Store,Table2,Zap,Menu,X} from "lucide-react";
+import {ArrowUpRight,BarChart3,Check,ChefHat,ChevronDown,ClipboardList,Layers3,MoveUpRight,Play, QrCode,Sparkles,Store,Table2,Zap,Menu,X} from "lucide-react";
 import {PricingInquiryButton} from "@/components/pricing-inquiry";
 import ThemeToggle from "@/components/theme-toggle";
 
