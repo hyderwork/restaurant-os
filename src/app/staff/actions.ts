@@ -8,8 +8,6 @@ export async function staffUpdateOrder(f:FormData){
  const permission=["COOKING","READY"].includes(status)?"kitchen":"orders";
  const m=await requireStaffPermission(permission);
  const role=String(m.role);
- const allowed:Record<string,string[]>={CHEF:["COOKING","READY"],WAITER:["ACCEPTED","SERVED"],CASHIER:[],MANAGER:["ACCEPTED","COOKING","READY","SERVED","CANCELLED"]};
- if(!(allowed[role]||[]).includes(status))throw new Error("Your assigned role cannot perform this order action.");
  const db=m.supabase as any;
  const {data:old,error:readError}=await db.from("orders").select("status,order_type,table_id").eq("id",id).eq("restaurant_id",m.restaurant_id).maybeSingle();
  if(readError||!old)throw new Error(readError?.message||"Order not found.");
