@@ -47,6 +47,43 @@ create policy service_requests_staff_update
     array['OWNER','ADMIN','MANAGER','WAITER']::public.staff_role[]
   ));
 
+
+create or replace function private.guard_service_request_update()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $function$
+begin
+  if new.id is distinct from old.id
+    or new.restaurant_id is distinct from old.restaurant_id
+    or new.table_id is distinct from old.table_id
+    or new.request_type is distinct from old.request_type
+    or new.customer_note is distinct from old.customer_note
+    or new.created_at is distinct from old.created_at then
+    raise exception 'Service request details cannot be changed';
+  end if;
+  if not (
+    (old.status='PENDING' and new.status='ACKNOWLEDGED')
+    or (old.status='ACKNOWLEDGED' and new.status='COMPLETED')
+  ) then
+    raise exception 'Invalid service request status transition';
+  end if;
+  if new.status='ACKNOWLEDGED' and (new.acknowledged_by is null or new.acknowledged_at is null) then
+    raise exception 'Acknowledgement details are required';
+  end if;
+  if new.status='COMPLETED' and new.completed_at is null then
+    raise exception 'Completion time is required';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_service_request_update() from public, anon, authenticated;
+drop trigger if exists service_requests_guard_update on public.service_requests;
+create trigger service_requests_guard_update
+before update on public.service_requests
+for each row execute function private.guard_service_request_update();
+
 create or replace function public.create_table_service_request(
   p_slug text,
   p_table_id uuid,
