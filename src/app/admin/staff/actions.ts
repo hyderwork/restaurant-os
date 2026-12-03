@@ -6,7 +6,7 @@ import {ensureAccountForInvitation} from "@/lib/auth/provisioning";
 import {defaultStaffPermissions,parseStaffPermissions,type StaffRole} from "@/lib/auth/staff-permissions";
 const v=(f:FormData,k:string)=>String(f.get(k)||"").trim();
 function assertAdmin(m:any){if(!["OWNER","ADMIN"].includes(String(m.role)))throw new Error("Only the restaurant owner or admin can manage staff accounts and permissions.");}
-function permissionPayload(f:FormData){const selected=f.getAll("permissions");return selected.length?parseStaffPermissions(selected):defaultStaffPermissions(v(f,"role"));}
+function permissionPayload(f:FormData){const selected=f.getAll("permissions");return f.get("permissions_configured")==="1"?parseStaffPermissions(selected):defaultStaffPermissions(v(f,"role"));}
 export async function addStaff(f:FormData){
  const m=await requireRestaurant();assertAdmin(m);
  const email=v(f,"email").toLowerCase(),role=v(f,"role") as StaffRole,fullName=v(f,"full_name");
