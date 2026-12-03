@@ -12,7 +12,7 @@ export async function createRestaurant(f:FormData){
  const trialDays=Number(v(f,"trial_days")||14);
  if(!name||!email||!plan) redirect("/superadmin?error="+encodeURIComponent("Restaurant name, owner email and package are required."));
  if(name.length>120||ownerName.length>120||phone.length>40||address.length>500) redirect("/superadmin?error="+encodeURIComponent("Restaurant or owner details exceed the allowed length."));
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254) redirect("/superadmin?error="+encodeURIComponent("Enter a valid owner email address."));
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254) redirect("/superadmin?error="+encodeURIComponent("Enter a valid owner email address."));
  if(slug.length<2||slug.length>80||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) redirect("/superadmin?error="+encodeURIComponent("Use an English URL slug with letters, numbers and hyphens."));
  if(!Number.isInteger(trialDays)||trialDays<0||trialDays>90) redirect("/superadmin?error="+encodeURIComponent("Trial days must be between 0 and 90."));
  const {data:existingRestaurant,error:slugError}=await supabase.from("restaurants").select("id").eq("slug",slug).maybeSingle();
@@ -43,7 +43,7 @@ export async function createRestaurant(f:FormData){
 export async function resendOwnerSetupEmail(f:FormData){
  const {supabase}=await requirePlatformAdmin();
  const restaurantId=v(f,"restaurant_id"),email=v(f,"owner_email").toLowerCase();
- if(!restaurantId||!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254) redirect("/superadmin?error="+encodeURIComponent("A valid restaurant owner email is required."));
+ if(!restaurantId||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254) redirect("/superadmin?error="+encodeURIComponent("A valid restaurant owner email is required."));
  const {data:restaurant,error}=await supabase.from("restaurants").select("id,email,memberships(role,users(email))").eq("id",restaurantId).maybeSingle();
  if(error||!restaurant) redirect("/superadmin?error="+encodeURIComponent(error?.message||"Restaurant not found."));
  if((restaurant.email||"").toLowerCase()!==email) redirect("/superadmin?error="+encodeURIComponent("Owner email verification failed. Refresh the page and try again."));
