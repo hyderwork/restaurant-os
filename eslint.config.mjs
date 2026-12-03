@@ -8,6 +8,7 @@ export default defineConfig([
  {
   rules:{
    "@typescript-eslint/no-explicit-any":"warn",
+   "react/no-unescaped-entities":"warn",
   },
  },
  globalIgnores([".next/**","out/**","build/**","next-env.d.ts"]),
