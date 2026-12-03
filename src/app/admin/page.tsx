@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireRestaurant } from "@/lib/auth/tenant";
+import {requireWorkspacePermission} from "@/lib/auth/tenant";
 import ServiceRequestsRealtime from "@/app/staff/service-requests-realtime";
 import { adminUpdateServiceRequest } from "./actions";
 
@@ -42,7 +42,7 @@ function orderStyle(status: string) {
   }
 }
 export default async function Dashboard() {
-  const m = await requireRestaurant();
+  const m = await requireWorkspacePermission("dashboard");
   const rid = m.restaurant_id;
   const [orders, products, tables, restaurant] = await Promise.all([
     m.supabase.from("orders").select("id,order_number,total,status,created_at,order_type,customer_name,restaurant_tables(number,name)").eq("restaurant_id", rid).order("created_at", { ascending: false }).limit(8),
