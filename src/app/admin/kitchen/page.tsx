@@ -1,6 +1,7 @@
 import {requireWorkspacePermission} from "@/lib/auth/tenant";
 import {updateOrderStatus} from "@/app/admin/actions";
 import KitchenRealtime from "./kitchen-realtime";
+import {hasStaffPermission} from "@/lib/auth/staff-permissions";
 
 export default async function Kitchen(){
  const m=await requireWorkspacePermission("kitchen");
@@ -12,6 +13,6 @@ export default async function Kitchen(){
  if(error)throw new Error(error.message);
  return <>
   <div className="page-heading"><div><p className="eyebrow">KITCHEN OPERATIONS</p><h1>Kitchen display</h1><p>New customer orders trigger an instant popup and audible ring.</p></div><span className="status-pill">● {data?.length||0} active tickets</span></div>
-  <div className="mt-6"><KitchenRealtime restaurantId={m.restaurant_id} initialOrders={data||[]} updateOrderStatus={updateOrderStatus}/></div>
+  <div className="mt-6"><KitchenRealtime restaurantId={m.restaurant_id} initialOrders={data||[]} updateOrderStatus={updateOrderStatus} mode={hasStaffPermission(String(m.role),(m as any).permissions,"orders")?"ADMIN":"CHEF"}/></div>
  </>;
 }
