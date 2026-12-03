@@ -178,6 +178,12 @@ begin
   if coalesce(p_paid,false) and (p_payment_method is null or not private.has_restaurant_permission(p_restaurant_id,'payments')) then
     raise exception 'Only authorised cashier staff can record a paid order.';
   end if;
+  if coalesce(p_paid,false) and exists(
+    select 1 from public.memberships m where m.restaurant_id=p_restaurant_id
+     and m.user_id=auth.uid() and m.status::text='ACTIVE' and m.role::text='WAITER'
+  ) and (p_order_type<>'DINE_IN' or p_table_id is null) then
+    raise exception 'Waiters can only receive payment for dine-in table orders.';
+  end if;
 
   select r.currency into v_currency from public.restaurants r where r.id=p_restaurant_id and r.status in ('ACTIVE','PENDING');
   if not found then raise exception 'Restaurant is unavailable.'; end if;
