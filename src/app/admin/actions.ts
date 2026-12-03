@@ -103,3 +103,17 @@ export async function createPosOrder(input: {
     return { success: false, error: error instanceof Error ? error.message : "Order create nahi ho saka." };
   }
 }
+
+
+export async function adminUpdateServiceRequest(f:FormData){
+ const m=await requireRestaurant();
+ if(!["OWNER","ADMIN"].includes(String(m.role)))throw new Error("Only owners or admins can manage service requests here.");
+ const id=val(f,"id"),status=val(f,"status");
+ if(!id||!["ACKNOWLEDGED","COMPLETED"].includes(status))throw new Error("Invalid service request action.");
+ const now=new Date().toISOString();
+ const update=status==="ACKNOWLEDGED"?{status,acknowledged_by:m.user.id,acknowledged_at:now,updated_at:now}:{status,completed_at:now,updated_at:now};
+ const previous=status==="ACKNOWLEDGED"?["PENDING"]:["ACKNOWLEDGED"];
+ const {data,error}=await m.supabase.from("service_requests").update(update).eq("id",id).eq("restaurant_id",m.restaurant_id).in("status",previous).select("id,status").maybeSingle();
+ if(error||!data)throw new Error(error?.message||"This request has already been handled or is no longer available.");
+ refresh("/admin","/staff");
+}
