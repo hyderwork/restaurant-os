@@ -1,7 +1,7 @@
-import {requireRestaurant} from "@/lib/auth/tenant";
+import {requireWorkspacePermission} from "@/lib/auth/tenant";
 export default async function VisitorsPage(){
- const m=await requireRestaurant();
- if(!["OWNER","ADMIN","MANAGER"].includes(String(m.role)))throw new Error("Visitor details are restricted to managers and administrators.");
+ const m=await requireWorkspacePermission("visitors");
+ 
  const [ordersResult,restaurantResult]=await Promise.all([
   m.supabase.from("orders").select("id,customer_name,customer_phone,total,status,created_at,order_feedback(rating,comment,created_at),payments(status,amount)").eq("restaurant_id",m.restaurant_id).not("customer_phone","is",null).neq("status","CANCELLED").order("created_at",{ascending:false}).limit(1000),
   m.supabase.from("restaurants").select("timezone").eq("id",m.restaurant_id).maybeSingle()
