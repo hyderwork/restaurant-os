@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   LayoutDashboard, ClipboardList, Monitor, ChefHat, Utensils,
@@ -10,6 +10,10 @@ import {
   UserRoundCog, ChevronLeft, ChevronRight, LogOut, Sparkles
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
+
+const subscribeToMount=()=>()=>{};
+const getMountedSnapshot=()=>true;
+const getServerMountedSnapshot=()=>false;
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -28,8 +32,7 @@ const nav = [
 
 export default function AdminSidebar({ restaurant, role, logoUrl }: { restaurant: string; role: string; logoUrl: string | null }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted=useSyncExternalStore(subscribeToMount,getMountedSnapshot,getServerMountedSnapshot);
   const pathname = usePathname();
   const visibleNav=role==="CASHIER"?nav.filter(({href})=>href==="/admin/pos"):nav;
 
