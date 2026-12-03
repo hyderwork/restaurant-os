@@ -27,7 +27,17 @@ declare v_order public.orders%rowtype; v_user_id uuid; v_payment_id uuid;
 begin
  v_user_id:=auth.uid(); if v_user_id is null then raise exception 'Please sign in'; end if;
  select * into v_order from public.orders where id=p_order_id; if not found then raise exception 'Order not found'; end if;
- if not exists(select 1 from public.memberships m where m.restaurant_id=v_order.restaurant_id and m.user_id=v_user_id and m.status::text='ACTIVE' and (m.role::text in ('OWNER','ADMIN','MANAGER','CASHIER') or (m.role::text='WAITER' and v_order.order_type::text='DINE_IN' and v_order.table_id is not null and coalesce((m.permissions->>'payments')::boolean,true)))) then raise exception 'You do not have permission to confirm payments'; end if;
+ if not exists(
+  select 1 from public.memberships m
+  where m.restaurant_id=v_order.restaurant_id and m.user_id=v_user_id and m.status::text='ACTIVE'
+   and (
+    m.role::text in ('OWNER','ADMIN')
+    or (
+     coalesce((m.permissions->>'payments')::boolean,m.role::text in ('MANAGER','CASHIER','WAITER'))
+     and (m.role::text<>'WAITER' or (v_order.order_type::text='DINE_IN' and v_order.table_id is not null))
+    )
+   )
+ ) then raise exception 'You do not have permission to confirm payments'; end if;
  if v_order.status::text='CANCELLED' then raise exception 'Cancelled orders cannot be paid'; end if;
  select id into v_payment_id from public.payments where order_id=v_order.id and restaurant_id=v_order.restaurant_id and status='SUCCEEDED' limit 1;
  if v_payment_id is null then
