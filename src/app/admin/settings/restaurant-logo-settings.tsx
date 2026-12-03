@@ -1,6 +1,6 @@
 "use client";
 
-import {useState,useTransition} from "react";
+import {useEffect,useRef,useState,useTransition} from "react";
 import {ImagePlus,Link2,LoaderCircle,Save,UploadCloud} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import {updateRestaurantSettings} from "@/app/admin/actions";
@@ -11,10 +11,15 @@ export default function RestaurantLogoSettings({restaurantId,taxRate,serviceRate
  const [preview,setPreview]=useState(logoUrl);
  const [message,setMessage]=useState("");
  const [busy,startTransition]=useTransition();
+ const objectUrlRef=useRef<string|null>(null);
+ useEffect(()=>()=>{if(objectUrlRef.current)URL.revokeObjectURL(objectUrlRef.current);},[]);
  function chooseFile(next:File|null){
-  setFile(next);
-  setMessage("");
-  if(next){if(!next.type.startsWith("image/")){setMessage("Please select an image file.");setFile(null);return;}if(next.size>3*1024*1024){setMessage("Logo must be 3 MB or smaller.");setFile(null);return;}setPreview(URL.createObjectURL(next));}
+  if(objectUrlRef.current){URL.revokeObjectURL(objectUrlRef.current);objectUrlRef.current=null;}
+  setFile(next);setMessage("");
+  if(!next){setPreview(url);return;}
+  if(!["image/png","image/jpeg","image/webp"].includes(next.type)){setMessage("Please use a PNG, JPG or WEBP logo. SVG and other formats are not accepted.");setFile(null);setPreview(url);return;}
+  if(next.size>3*1024*1024){setMessage("Logo must be 3 MB or smaller.");setFile(null);setPreview(url);return;}
+  const objectUrl=URL.createObjectURL(next);objectUrlRef.current=objectUrl;setPreview(objectUrl);
  }
  function save(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();setMessage("");
@@ -33,7 +38,7 @@ export default function RestaurantLogoSettings({restaurantId,taxRate,serviceRate
     const data=new FormData(form);
     data.set("logo_url",finalUrl);
     await updateRestaurantSettings(data);
-    setUrl(finalUrl);setPreview(finalUrl);setFile(null);setMessage("Logo and settings saved successfully.");
+    if(objectUrlRef.current){URL.revokeObjectURL(objectUrlRef.current);objectUrlRef.current=null;}setUrl(finalUrl);setPreview(finalUrl);setFile(null);setMessage("Logo and settings saved successfully.");
    }catch(err){setMessage(err instanceof Error?err.message:"Unable to save logo. Please try again.");}
   });
  }
@@ -43,9 +48,9 @@ export default function RestaurantLogoSettings({restaurantId,taxRate,serviceRate
     <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
      {preview?<img src={preview} alt="Restaurant logo preview" className="h-full w-full object-contain p-1"/>:<ImagePlus size={25} className="text-slate-500"/>}
     </div>
-    <div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-200">Restaurant logo</p><p className="mt-1 text-xs leading-5 text-slate-500">Upload PNG, JPG, WEBP or SVG. Maximum file size 3 MB.</p><label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-orange-400/25 bg-orange-400/10 px-3 py-2 text-xs font-bold text-orange-300 hover:bg-orange-400/15"><UploadCloud size={14}/> Choose logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" className="sr-only" onChange={e=>chooseFile(e.target.files?.[0]||null)} disabled={busy}/></label>{file&&<p className="mt-2 truncate text-[10px] text-slate-400">{file.name}</p>}</div>
+    <div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-200">Restaurant logo</p><p className="mt-1 text-xs leading-5 text-slate-500">Upload PNG, JPG or WEBP. Maximum file size 3 MB.</p><label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-orange-400/25 bg-orange-400/10 px-3 py-2 text-xs font-bold text-orange-300 hover:bg-orange-400/15"><UploadCloud size={14}/> Choose logo<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e=>chooseFile(e.target.files?.[0]||null)} disabled={busy}/></label>{file&&<p className="mt-2 truncate text-[10px] text-slate-400">{file.name}</p>}</div>
    </div>
-   <label className="field-label mt-4 block"><span className="inline-flex items-center gap-1.5"><Link2 size={12}/> Or use logo URL</span><input name="logo_url" type="url" value={url} onChange={e=>{setUrl(e.target.value);setPreview(e.target.value);setFile(null);}} placeholder="https://example.com/restaurant-logo.png" className="field mt-1"/></label>
+   <label className="field-label mt-4 block"><span className="inline-flex items-center gap-1.5"><Link2 size={12}/> Or use logo URL</span><input name="logo_url" type="url" value={url} onChange={e=>{if(objectUrlRef.current){URL.revokeObjectURL(objectUrlRef.current);objectUrlRef.current=null;}setUrl(e.target.value);setPreview(e.target.value);setFile(null);}} placeholder="https://example.com/restaurant-logo.png" className="field mt-1"/></label>
   </div>
   <label className="field-label">Tax rate (%)<input name="tax_rate" type="number" min="0" max="100" step=".01" defaultValue={taxRate} className="field mt-1"/></label>
   <label className="field-label">Service charge (%)<input name="service_charge_rate" type="number" min="0" max="100" step=".01" defaultValue={serviceRate} className="field mt-1"/></label>
