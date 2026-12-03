@@ -31,7 +31,15 @@ export default function AuthCompletePage() {
         return;
       }
       const requestedNext=new URLSearchParams(window.location.search).get("next")||"/auth/set-password";
-      const next=requestedNext.startsWith("/")&&!requestedNext.startsWith("//")?requestedNext:"/auth/set-password";
+      let next="/auth/set-password";
+      try{
+        const destination=new URL(requestedNext,window.location.origin);
+        if(destination.origin===window.location.origin){
+          next=destination.pathname+destination.search+destination.hash;
+        }
+      }catch{
+        // Invalid redirect targets fall back to the password setup page.
+      }
       router.replace(next);
     };
     void complete();
