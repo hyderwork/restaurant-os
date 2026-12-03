@@ -31,6 +31,7 @@ export default function AdminSidebar({ restaurant, role, logoUrl }: { restaurant
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const pathname = usePathname();
+  const visibleNav=role==="CASHIER"?nav.filter(({href})=>href==="/admin/pos"):nav;
 
   return (
     <>
@@ -58,7 +59,7 @@ export default function AdminSidebar({ restaurant, role, logoUrl }: { restaurant
 
       <div className={`sidebar-section-label mb-2 mt-8 px-3 text-[9px] font-extrabold uppercase tracking-[.2em] text-slate-600 ${collapsed ? "md:hidden" : ""}`}>Workspace menu</div>
       <nav aria-label="Main navigation" className={`admin-sidebar-nav flex min-h-0 gap-1.5 overflow-x-auto pb-2 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain ${collapsed ? "md:items-center" : ""}`}>
-        {nav.map(({ href, label, icon: Icon }) => {
+        {visibleNav.map(({ href, label, icon: Icon }) => {
           const active = href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
           return (
             <Link key={href} href={href} title={collapsed ? label : undefined} aria-current={active ? "page" : undefined} className={`nav-link shrink-0 ${active ? "nav-link-active" : ""} ${collapsed ? "md:w-12 md:justify-center md:gap-0 md:px-0" : ""}`}>
@@ -87,7 +88,7 @@ export default function AdminSidebar({ restaurant, role, logoUrl }: { restaurant
 
     {mounted && typeof document !== "undefined" && createPortal(<div className="admin-mobile-dock" role="navigation" aria-label="Mobile navigation" style={{position:"fixed",left:0,right:0,bottom:0,top:"auto",zIndex:2147483000,width:"100vw",maxWidth:"100vw",margin:0,transform:"none",boxSizing:"border-box"}}>
       <nav className="admin-mobile-tabs">
-        {nav.map(({ href, label, icon: Icon }) => {
+        {visibleNav.map(({ href, label, icon: Icon }) => {
           const active = href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`admin-mobile-tab ${active ? "is-active" : ""}`}>
