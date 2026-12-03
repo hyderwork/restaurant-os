@@ -3,7 +3,7 @@ import {requirePlatformAdmin} from "@/lib/auth/tenant";
 import {platformLogout} from "./actions";
 import RealtimeSync from "@/components/realtime-sync";
 import ThemeToggle from "@/components/theme-toggle";
-import {Activity,Building2,LayoutDashboard,LogOut,Store,CreditCard} from "lucide-react";
+import {Activity,LayoutDashboard,LogOut,Store,CreditCard} from "lucide-react";
 
 export default async function Layout({children}:{children:React.ReactNode}) {
   await requirePlatformAdmin();
