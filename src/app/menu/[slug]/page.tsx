@@ -1,4 +1,4 @@
-import PublicMenuClient from "./public-menu-client";
+import PublicMenuClient from "./public-menu-v3";
 export default async function PublicMenuPage({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{table?:string;token?:string;mode?:string}>}){
  const [{slug},{table,token,mode}]=await Promise.all([params,searchParams]);
  const takeaway=mode==="takeaway";
