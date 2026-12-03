@@ -4,7 +4,17 @@ import {createClient} from "@/lib/supabase/server";
 export async function GET(request:Request) {
   const url=new URL(request.url);
   const next=url.searchParams.get("next");
-  const safeNext=next && next.startsWith("/") && !next.startsWith("//") ? next : "/auth/set-password";
+  let safeNext="/auth/set-password";
+  if(next){
+    try{
+      const destination=new URL(next,url.origin);
+      if(destination.origin===url.origin){
+        safeNext=destination.pathname+destination.search+destination.hash;
+      }
+    }catch{
+      // Invalid redirect targets fall back to the password setup page.
+    }
+  }
   const authError=url.searchParams.get("error_description") || url.searchParams.get("error") || url.searchParams.get("error_code");
   if(authError) {
     const params=new URLSearchParams({error:authError});
