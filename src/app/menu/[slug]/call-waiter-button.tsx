@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {BellRing,Check,Loader2,X} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 
@@ -17,7 +17,7 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
  const [selected,setSelected]=useState<string>("WAITER");
  const [note,setNote]=useState("");
  const [busy,setBusy]=useState(false);
- const [request,setRequest]=useState<{status:string;request_type:string}|null>(null);
+ const [request,setRequest]=useState<{id:string;status:string;request_type:string}|null>(null);
  const [error,setError]=useState("");
  async function submit(){
   if(busy)return;
@@ -28,9 +28,20 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
   });
   setBusy(false);
   if(error){setError(error.message);return;}
-  setRequest({status:String(data?.status||"PENDING"),request_type:String(data?.request_type||selected)});
+  setRequest({id:String(data?.id||""),status:String(data?.status||"PENDING"),request_type:String(data?.request_type||selected)});
   setNote("");
  }
+ useEffect(()=>{
+  if(!open||!request?.id||request.status==="COMPLETED"||request.status==="CANCELLED")return;
+  let active=true;
+  const refresh=async()=>{
+   const supabase=createClient();
+   const {data}=await supabase.rpc("get_table_service_request_status",{p_slug:slug,p_table_id:tableId,p_qr_token:qrToken,p_request_id:request.id});
+   if(active&&data?.status)setRequest(old=>old?{...old,status:String(data.status)}:old);
+  };
+  const timer=setInterval(()=>{void refresh();},4000);
+  return()=>{active=false;clearInterval(timer);};
+ },[open,request?.id,request?.status,slug,tableId,qrToken]);
  function close(){setOpen(false);setRequest(null);setError("");}
  return <>
   <button type="button" onClick={()=>{setOpen(true);setError("");}} className="fixed bottom-24 right-4 z-20 inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-extrabold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
@@ -44,9 +55,9 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
     </div>
     {request?<div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-5 text-center">
       <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Check size={24}/></span>
-      <h3 className="mt-3 text-lg font-black text-emerald-900">Request sent!</h3>
-      <p className="mt-1 text-sm text-emerald-800">The waiter has been notified for Table {tableNumber}.</p>
-      <p className="mt-3 text-xs font-semibold text-emerald-700">You can continue browsing while the team responds.</p>
+      <h3 className="mt-3 text-lg font-black text-emerald-900">{request.status==="COMPLETED"?"Request completed":request.status==="ACKNOWLEDGED"?"Waiter is on the way":"Request sent!"}</h3>
+      <p className="mt-1 text-sm text-emerald-800">{request.status==="COMPLETED"?"Your request has been marked complete.":request.status==="ACKNOWLEDGED"?"The waiter has accepted your request for Table "+tableNumber+".":"The waiter has been notified for Table "+tableNumber+"."}</p>
+      <p className="mt-3 text-xs font-semibold text-emerald-700">{request.status==="PENDING"?"We’ll update this status when the waiter responds.":"Thank you for your patience."}</p>
       <button onClick={close} className="mt-5 w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white">Done</button>
      </div>:<>
       <div className="mt-5 grid grid-cols-2 gap-2">
