@@ -1,9 +1,9 @@
-import {requireRestaurant} from "@/lib/auth/tenant";
+import {requireWorkspacePermission} from "@/lib/auth/tenant";
 import {generateTableQR} from "@/app/admin/actions";
 import Link from "next/link";
 import QRCode from "qrcode";
 export default async function QRCodes(){
- const m=await requireRestaurant();
+ const m=await requireWorkspacePermission("qr");
  const [tables,qrs]=await Promise.all([
   m.supabase.from("restaurant_tables").select("id,number,name,floor_id").eq("restaurant_id",m.restaurant_id).order("number"),
   m.supabase.from("qr_codes").select("id,table_id,token_value,active").eq("restaurant_id",m.restaurant_id)
