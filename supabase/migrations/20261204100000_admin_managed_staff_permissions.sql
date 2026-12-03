@@ -10,7 +10,7 @@ declare v_user_id uuid := auth.uid(); v_updated uuid;
 begin
  if v_user_id is null then raise exception 'Please sign in'; end if;
  if p_permissions is null or jsonb_typeof(p_permissions) <> 'object' then raise exception 'Invalid permissions'; end if;
- if exists(select 1 from jsonb_each(p_permissions) e where e.key not in ('dashboard','orders','kitchen','pos','payments','tables','service_requests','menu','qr','takeaway','reports','visitors','settings') or jsonb_typeof(e.value) <> 'boolean') then raise exception 'Invalid permission key or value'; end if;
+ if exists(select 1 from jsonb_each(p_permissions) e where e.key not in ('dashboard','orders','all_orders','kitchen','pos','payments','tables','service_requests','menu','qr','takeaway','reports','visitors','settings') or jsonb_typeof(e.value) <> 'boolean') then raise exception 'Invalid permission key or value'; end if;
  if p_role not in ('MANAGER','CASHIER','CHEF','WAITER') then raise exception 'Invalid staff role'; end if;
  if not exists(select 1 from public.memberships m where m.restaurant_id=p_restaurant_id and m.user_id=v_user_id and m.status::text='ACTIVE' and m.role::text in ('OWNER','ADMIN')) then raise exception 'Only an owner or administrator can manage staff access'; end if;
  update public.memberships set role=p_role,permissions=p_permissions where id=p_membership_id and restaurant_id=p_restaurant_id and role::text in ('MANAGER','CASHIER','CHEF','WAITER') returning id into v_updated;
@@ -33,6 +33,7 @@ as $permission$
      case p_permission
       when 'dashboard' then m.role::text in ('MANAGER','CASHIER','CHEF','WAITER')
       when 'orders' then m.role::text in ('MANAGER','CASHIER','WAITER')
+      when 'all_orders' then m.role::text in ('MANAGER','CASHIER')
       when 'kitchen' then m.role::text in ('MANAGER','CHEF')
       when 'pos' then m.role::text in ('MANAGER','CASHIER','WAITER')
       when 'payments' then m.role::text in ('MANAGER','CASHIER','WAITER')
@@ -67,7 +68,7 @@ create policy tables_member_read on public.restaurant_tables for select to authe
  using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos'));
 drop policy if exists orders_member_read on public.orders;
 create policy orders_member_read on public.orders for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'dashboard') or private.has_restaurant_permission(restaurant_id,'orders') or private.has_restaurant_permission(restaurant_id,'kitchen') or private.has_restaurant_permission(restaurant_id,'payments') or private.has_restaurant_permission(restaurant_id,'reports') or private.has_restaurant_permission(restaurant_id,'visitors') or private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'takeaway'));
+ using (private.has_restaurant_permission(restaurant_id,'dashboard') or private.has_restaurant_permission(restaurant_id,'orders') or private.has_restaurant_permission(restaurant_id,'all_orders') or private.has_restaurant_permission(restaurant_id,'kitchen') or private.has_restaurant_permission(restaurant_id,'payments') or private.has_restaurant_permission(restaurant_id,'reports') or private.has_restaurant_permission(restaurant_id,'visitors') or private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'takeaway'));
 drop policy if exists payments_admin_read on public.payments;
 create policy payments_admin_read on public.payments for select to authenticated
  using (private.has_restaurant_permission(restaurant_id,'payments') or private.has_restaurant_permission(restaurant_id,'reports') or private.has_restaurant_permission(restaurant_id,'visitors') or private.has_restaurant_permission(restaurant_id,'dashboard'));
