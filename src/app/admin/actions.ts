@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireRestaurant, requireUser } from "@/lib/auth/tenant";
+import { requireRestaurant, requirePOS, requireUser } from "@/lib/auth/tenant";
 const val=(fd:FormData,key:string)=>String(fd.get(key)??"").trim();
 const slugify=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"item";
 const refresh=(...p:string[])=>p.forEach((path)=>revalidatePath(path));
@@ -68,7 +68,7 @@ export async function createPosOrder(input: {
   paymentMethod: string;
 }) {
   try {
-    const m = await requireRestaurant();
+    const m = await requirePOS();
     const allowed = ["OWNER", "ADMIN", "MANAGER", "CASHIER", "WAITER"];
     if (!allowed.includes(String(m.role))) return { success: false, error: "Aapke account ko POS order create karne ki permission nahi hai." };
     if (input.restaurantId !== m.restaurant_id) return { success: false, error: "Invalid restaurant workspace." };
