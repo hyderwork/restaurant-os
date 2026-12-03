@@ -61,16 +61,16 @@ create policy products_member_read on public.menu_products for select to authent
  using (private.has_restaurant_permission(restaurant_id,'menu') or private.has_restaurant_permission(restaurant_id,'pos'));
 drop policy if exists floors_member_read on public.floors;
 create policy floors_member_read on public.floors for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos'));
+ using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'orders'));
 drop policy if exists tables_member_read on public.restaurant_tables;
 create policy tables_member_read on public.restaurant_tables for select to authenticated
  using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos'));
 drop policy if exists orders_member_read on public.orders;
 create policy orders_member_read on public.orders for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'orders') or private.has_restaurant_permission(restaurant_id,'kitchen') or private.has_restaurant_permission(restaurant_id,'payments'));
+ using (private.has_restaurant_permission(restaurant_id,'dashboard') or private.has_restaurant_permission(restaurant_id,'orders') or private.has_restaurant_permission(restaurant_id,'kitchen') or private.has_restaurant_permission(restaurant_id,'payments') or private.has_restaurant_permission(restaurant_id,'reports') or private.has_restaurant_permission(restaurant_id,'visitors') or private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'takeaway'));
 drop policy if exists payments_admin_read on public.payments;
 create policy payments_admin_read on public.payments for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'payments'));
+ using (private.has_restaurant_permission(restaurant_id,'payments') or private.has_restaurant_permission(restaurant_id,'reports') or private.has_restaurant_permission(restaurant_id,'visitors') or private.has_restaurant_permission(restaurant_id,'dashboard'));
 
 -- Permission-scoped writes replace broad role-only checks.
 drop policy if exists categories_admin_write on public.menu_categories;
@@ -95,7 +95,7 @@ create policy qr_admin_access on public.qr_codes for all to authenticated
  with check (private.has_restaurant_permission(restaurant_id,'qr'));
 drop policy if exists settings_admin_select on public.restaurant_settings;
 create policy settings_admin_select on public.restaurant_settings for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'settings') or private.has_restaurant_permission(restaurant_id,'pos'));
+ using (private.has_restaurant_permission(restaurant_id,'settings') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'reports'));
 drop policy if exists settings_admin_write on public.restaurant_settings;
 create policy settings_admin_write on public.restaurant_settings for all to authenticated
  using (private.has_restaurant_permission(restaurant_id,'settings'))
@@ -109,7 +109,7 @@ create policy orders_staff_update on public.orders for update to authenticated
  );
 drop policy if exists service_requests_staff_select on public.service_requests;
 create policy service_requests_staff_select on public.service_requests for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'service_requests'));
+ using (private.has_restaurant_permission(restaurant_id,'service_requests') or private.has_restaurant_permission(restaurant_id,'dashboard'));
 drop policy if exists service_requests_staff_update on public.service_requests;
 create policy service_requests_staff_update on public.service_requests for update to authenticated
  using (private.has_restaurant_permission(restaurant_id,'service_requests'))
