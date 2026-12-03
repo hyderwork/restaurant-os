@@ -19,7 +19,7 @@ export async function POST(request:Request){
   const phone=String(body.phone??"").trim();
   const plan=String(body.plan??"Not specified").trim().slice(0,60);
   const message=String(body.message??"").trim().slice(0,1500);
-  const validEmail=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+  const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validPhone=/^[+0-9() .-]{6,30}$/.test(phone);
   if(name.length<2||name.length>100||restaurant.length<2||restaurant.length>120||!validEmail||email.length>254||!validPhone){
    return NextResponse.json({error:"Please complete all required fields with valid details."},{status:400});
