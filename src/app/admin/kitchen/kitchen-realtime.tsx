@@ -30,6 +30,8 @@ export default function KitchenRealtime({restaurantId,initialOrders,updateOrderS
        if(order.status==="NEW")fresh.push(order);
      }
    }
+   // Merge refreshed server props into the active realtime cache; this is intentional prop-to-state synchronization.
+   // eslint-disable-next-line react-hooks/set-state-in-effect
    setOrders((current:Order[])=>{
      const merged=new Map<string,Order>();
      for(const order of current)merged.set(order.id,order);
