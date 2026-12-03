@@ -8,7 +8,6 @@ type Props = { plan?: string; className?: string; children: React.ReactNode };
 export function PricingInquiryButton({ plan = "Professional", className = "", children }: Props) {
  const [open,setOpen]=useState(false);
  const [busy,setBusy]=useState(false);
- const [message,setMessage]=useState("");
  const [error,setError]=useState("");
  const [done,setDone]=useState(false);
  const [form,setForm]=useState({name:"",restaurant:"",email:"",phone:"",message:""});
@@ -30,7 +29,7 @@ export function PricingInquiryButton({ plan = "Professional", className = "", ch
     <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-300 via-orange-500 to-amber-300"/>
     <button type="button" onClick={()=>setOpen(false)} aria-label="Close form" className="absolute right-5 top-5 rounded-full border border-white/10 p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X size={18}/></button>
     <div className="p-6 sm:p-8">
-     {!done?<><p className="text-xs font-black tracking-[.22em] text-orange-300">LET'S TALK RESTAURANT TECH</p><h2 id="pricing-inquiry-title" className="mt-3 text-3xl font-black tracking-tight">Request a <span className="text-orange-400">pricing quote.</span></h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Tell us a little about your restaurant. Our team will get back to you about the {plan} plan.</p>
+     {!done?<><p className="text-xs font-black tracking-[.22em] text-orange-300">LET&apos;S TALK RESTAURANT TECH</p><h2 id="pricing-inquiry-title" className="mt-3 text-3xl font-black tracking-tight">Request a <span className="text-orange-400">pricing quote.</span></h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Tell us a little about your restaurant. Our team will get back to you about the {plan} plan.</p>
       <form onSubmit={submit} className="mt-7 space-y-4">
        <div className="grid gap-4 sm:grid-cols-2"><label className="block text-xs font-semibold text-slate-300">Your name *<input required maxLength={100} value={form.name} onChange={e=>change("name",e.target.value)} placeholder="Full name" className="field mt-2"/></label><label className="block text-xs font-semibold text-slate-300">Restaurant name *<input required maxLength={120} value={form.restaurant} onChange={e=>change("restaurant",e.target.value)} placeholder="Restaurant name" className="field mt-2"/></label></div>
        <div className="grid gap-4 sm:grid-cols-2"><label className="block text-xs font-semibold text-slate-300">Email address *<input required type="email" maxLength={254} value={form.email} onChange={e=>change("email",e.target.value)} placeholder="you@example.com" className="field mt-2"/></label><label className="block text-xs font-semibold text-slate-300">Phone / WhatsApp *<input required type="tel" maxLength={30} value={form.phone} onChange={e=>change("phone",e.target.value)} placeholder="+92 3XX XXXXXXX" className="field mt-2"/></label></div>
