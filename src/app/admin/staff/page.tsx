@@ -14,7 +14,7 @@ export default async function StaffPage({searchParams}:{searchParams:Promise<{su
  return <>
   <p className="text-xs font-bold tracking-widest text-orange-300">TEAM MANAGEMENT</p>
   <h1 className="mt-2 text-3xl font-black">Staff accounts</h1>
-  <p className="mt-2 text-sm text-slate-400">Create staff logins and assign limited operational roles. Staff accounts only access the Staff App.</p>
+  <p className="mt-2 text-sm text-slate-400">Create staff logins and assign limited operational roles. Cashier, kitchen and waiter accounts use the Staff App. Managers can also access the operational admin workspace.</p>
   {params.success&&<div role="status" className="mt-5 rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] p-4 text-sm text-emerald-200">{params.success}</div>}
 {canManageStaff&&  <section className="mt-6 rounded-2xl border border-white/10 p-5">
    <div className="flex flex-wrap justify-between gap-2"><h2 className="font-bold">Create staff account</h2><span className="text-xs text-slate-400">{staff.filter((x:any)=>x.status==="ACTIVE").length} / {(sub.data?.subscription_plans as any)?.[0]?.max_staff??"—"} active</span></div>
@@ -22,7 +22,7 @@ export default async function StaffPage({searchParams}:{searchParams:Promise<{su
    <form action={addStaff} className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_190px_auto]">
     <input name="full_name" placeholder="Staff full name (optional)" className="field"/>
     <input required type="email" name="email" placeholder="staff@example.com" className="field"/>
-    <select name="role" className="field"><option value="WAITER">Waiter</option><option value="CHEF">Kitchen / Chef</option><option value="CASHIER">Cashier</option><option value="MANAGER">Manager (staff app)</option></select>
+    <select name="role" className="field"><option value="WAITER">Waiter</option><option value="CHEF">Kitchen / Chef</option><option value="CASHIER">Cashier</option><option value="MANAGER">Manager (workspace access)</option></select>
     <button className="btn-primary">Create staff</button>
    </form>
   </section>}
