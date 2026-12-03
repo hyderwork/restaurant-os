@@ -65,7 +65,7 @@ create policy floors_member_read on public.floors for select to authenticated
  using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'orders'));
 drop policy if exists tables_member_read on public.restaurant_tables;
 create policy tables_member_read on public.restaurant_tables for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos'));
+ using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'orders'));
 drop policy if exists orders_member_read on public.orders;
 create policy orders_member_read on public.orders for select to authenticated
  using (private.has_restaurant_permission(restaurant_id,'dashboard') or private.has_restaurant_permission(restaurant_id,'orders') or private.has_restaurant_permission(restaurant_id,'all_orders') or private.has_restaurant_permission(restaurant_id,'kitchen') or private.has_restaurant_permission(restaurant_id,'payments') or private.has_restaurant_permission(restaurant_id,'reports') or private.has_restaurant_permission(restaurant_id,'visitors') or private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'takeaway'));
