@@ -14,7 +14,7 @@ export default async function StaffHome(){
  const db=m.supabase as any;
  const canOrders=can("orders"),canKitchen=can("kitchen"),canPayments=can("payments"),canRequests=can("service_requests");
  let orders:Order[]=[];
- if(canOrders||canKitchen){
+ if(canOrders||canKitchen||canPayments){
   let q=db.from("orders").select("id,table_id,order_type,order_number,total,status,created_at,customer_name,customer_phone,notes,restaurant_tables(number,name),order_items(product_name,quantity,special_instructions,is_addon),payments(method,status,amount)").eq("restaurant_id",m.restaurant_id).not("status","in",'("SERVED","CANCELLED")').order("created_at",{ascending:true}).limit(80);
   if(role==="WAITER")q=q.eq("order_type","DINE_IN").not("table_id","is",null);
   if(role==="CHEF"||(!canOrders&&canKitchen))q=q.in("status",["NEW","ACCEPTED","COOKING","READY"]);
@@ -32,8 +32,10 @@ export default async function StaffHome(){
  const outstanding=unpaid.reduce((sum,o)=>sum+Number(o.total||0),0);
  const title=role==="WAITER"?"Floor service":role==="CASHIER"?"Cashier desk":role==="MANAGER"?"Restaurant operations":"Staff workspace";
  const orderActions=(order:Order)=>{
-  if(role==="WAITER")return order.status==="NEW"&&canOrders?["ACCEPTED"]:order.status==="READY"&&canOrders?["SERVED"]:[];
-  if(role==="MANAGER")return order.status==="NEW"&&canOrders?["ACCEPTED","CANCELLED"]:order.status==="ACCEPTED"&&canKitchen?["COOKING","CANCELLED"]:order.status==="COOKING"&&canKitchen?["READY","CANCELLED"]:order.status==="READY"&&canOrders?["SERVED","CANCELLED"]:[];
+  if(order.status==="NEW"&&canOrders)return ["ACCEPTED","CANCELLED"];
+  if(order.status==="ACCEPTED"&&canKitchen)return ["COOKING","CANCELLED"];
+  if(order.status==="COOKING"&&canKitchen)return ["READY","CANCELLED"];
+  if(order.status==="READY"&&canOrders)return ["SERVED","CANCELLED"];
   return [];
  };
  return <section className="min-w-0">
