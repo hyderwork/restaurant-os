@@ -56,13 +56,13 @@ grant execute on function private.has_restaurant_permission(uuid,text) to authen
 -- Staff can read only the data needed by their assigned tools.
 drop policy if exists categories_member_read on public.menu_categories;
 create policy categories_member_read on public.menu_categories for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'menu') or private.has_restaurant_permission(restaurant_id,'pos'));
+ using (private.has_restaurant_permission(restaurant_id,'menu') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'dashboard'));
 drop policy if exists products_member_read on public.menu_products;
 create policy products_member_read on public.menu_products for select to authenticated
  using (private.has_restaurant_permission(restaurant_id,'menu') or private.has_restaurant_permission(restaurant_id,'pos'));
 drop policy if exists floors_member_read on public.floors;
 create policy floors_member_read on public.floors for select to authenticated
- using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'orders'));
+ using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'orders') or private.has_restaurant_permission(restaurant_id,'qr') or private.has_restaurant_permission(restaurant_id,'dashboard'));
 drop policy if exists tables_member_read on public.restaurant_tables;
 create policy tables_member_read on public.restaurant_tables for select to authenticated
  using (private.has_restaurant_permission(restaurant_id,'tables') or private.has_restaurant_permission(restaurant_id,'pos') or private.has_restaurant_permission(restaurant_id,'orders'));
