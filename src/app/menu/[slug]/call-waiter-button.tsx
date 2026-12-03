@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {createPortal} from "react-dom";
 import {BellRing,Check,Loader2,X} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 
@@ -13,6 +14,7 @@ const options=[
 ] as const;
 
 export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slug:string;tableId:string;qrToken:string;tableNumber:string}){
+ const [portalReady,setPortalReady]=useState(false);
  const [open,setOpen]=useState(false);
  const [selected,setSelected]=useState<string>("WAITER");
  const [note,setNote]=useState("");
@@ -31,6 +33,7 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
   setRequest({id:String(data?.id||""),status:String(data?.status||"PENDING"),request_type:String(data?.request_type||selected)});
   setNote("");
  }
+ useEffect(()=>{setPortalReady(true);},[]);
  useEffect(()=>{
   if(!open)return;
   const previous=document.body.style.overflow;
@@ -53,8 +56,8 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
   <button type="button" onClick={()=>{setOpen(true);setError("");}} className="public-menu-call-waiter inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-extrabold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
    <BellRing size={17}/> <span>Call Waiter</span>
   </button>
-  {open&&<div className="service-request-overlay fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-label="Request table service">
-   <section className="service-request-panel w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 text-slate-900 shadow-2xl sm:p-6">
+  {open&&portalReady&&createPortal(<div className="qr3-service-overlay service-request-overlay" role="dialog" aria-modal="true" aria-label="Request table service">
+   <section className="qr3-service-panel service-request-panel w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 text-slate-900 shadow-2xl sm:p-6">
     <div className="flex items-start justify-between gap-3">
      <div><p className="text-[10px] font-black tracking-[.2em] text-orange-600">TABLE SERVICE</p><h2 className="mt-1 text-2xl font-black">How can we help?</h2><p className="mt-1 text-xs text-slate-500">Table {tableNumber} · Your request goes straight to the waiter.</p></div>
      <button type="button" onClick={close} className="rounded-full bg-slate-100 p-2" aria-label="Close"><X size={18}/></button>
@@ -77,6 +80,6 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
       <p className="mt-3 text-center text-[10px] text-slate-400">Please avoid sending repeated requests. The team will be alerted.</p>
      </>}
    </section>
-  </div>}
+  </div>,document.body)}
  </>;
 }
