@@ -153,7 +153,7 @@ export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{sl
    <div className="qr3-cart-inner"><div className="qr3-cart-summary"><span className="qr3-cart-icon"><ShoppingBag size={19}/></span><span><small>{count} {count===1?"item":"items"} in your order</small><strong>Rs. {subtotal.toLocaleString("en-PK")}</strong></span></div><button type="button" disabled={!count} onClick={()=>setShowCart(true)}>Review order <ArrowRight size={17}/></button></div>
   </aside>,document.body)}
 
-  {showCart&&<div className="qr3-checkout-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setShowCart(false);}}>
+  {showCart&&portalReady&&createPortal(<div className="qr3-checkout-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setShowCart(false);}}>
    <section className="qr3-checkout" role="dialog" aria-modal="true" aria-labelledby="qr3-checkout-title">
     <div className="qr3-checkout-head"><div><p className="qr3-kicker">ORDER SUMMARY</p><h2 id="qr3-checkout-title">Your order</h2><p>Check your items before sending your order.</p></div><button type="button" onClick={()=>setShowCart(false)} aria-label="Close checkout"><X size={19}/></button></div>
     <div className="qr3-checkout-items">{lines.map(line=><div className="qr3-checkout-line" key={line.product.id}><div className="qr3-checkout-thumb">{line.product.image_url?<img src={line.product.image_url} alt=""/>:<Utensils size={18}/>}</div><div className="qr3-checkout-copy"><strong>{line.product.name}</strong><small>Rs. {Number(line.product.price).toLocaleString("en-PK")} each</small><div className="qr3-quantity"><button type="button" onClick={()=>change(line.product,-1)} aria-label="Decrease"><Minus size={13}/></button><b>{line.quantity}</b><button type="button" onClick={()=>change(line.product,1)} aria-label="Increase"><Plus size={13}/></button></div></div><strong className="qr3-line-total">Rs. {(Number(line.product.price)*line.quantity).toLocaleString("en-PK")}</strong></div>)}</div>
@@ -163,6 +163,6 @@ export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{sl
     <button type="button" className="qr3-submit" disabled={sending||!count} onClick={submitOrder}>{sending?"Sending order…":(mode==="TAKEAWAY"?"Place pickup order":"Place order")+" · Rs. "+subtotal.toLocaleString("en-PK")}</button>
     <p className="qr3-payment-note">Payment will be handled at the restaurant.</p>
    </section>
-  </div>}
+  </div>,document.body)}
  </main>;
 }
