@@ -1,9 +1,9 @@
-import {requireRestaurant} from "@/lib/auth/tenant";
+import {requireWorkspacePermission} from "@/lib/auth/tenant";
 import Link from "next/link";
 import QRCode from "qrcode";
 
 export default async function TakeawayDashboard(){
-  const m=await requireRestaurant();
+  const m=await requireWorkspacePermission("takeaway");
   const slug=(m.restaurants as unknown as {slug:string})?.slug;
   const base=(process.env.NEXT_PUBLIC_APP_URL||"https://restaurant-os-custom.vercel.app").replace(/\/$/,"");
   const url=base+"/menu/"+slug+"?mode=takeaway";
