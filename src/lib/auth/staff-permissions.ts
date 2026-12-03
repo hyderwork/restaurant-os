@@ -1,6 +1,7 @@
 export const STAFF_PERMISSIONS = [
  {key:"dashboard",label:"Dashboard overview",description:"View restaurant activity and summary"},
- {key:"orders",label:"Orders",description:"View, accept and update order status"},
+ {key:"orders",label:"Floor & assigned orders",description:"Accept and update orders assigned to your station"},
+ {key:"all_orders",label:"All order channels",description:"View dine-in, takeaway and delivery orders across the restaurant"},
  {key:"kitchen",label:"Kitchen display",description:"View tickets and update preparation status"},
  {key:"pos",label:"Point of sale",description:"Create POS orders and use the counter"},
  {key:"payments",label:"Receive payments",description:"Record cash, card, Easypaisa and other payments"},
@@ -18,8 +19,8 @@ export type StaffRole = "MANAGER"|"CASHIER"|"CHEF"|"WAITER";
 export type PermissionMap = Record<StaffPermission,boolean>;
 const ALL=STAFF_PERMISSIONS.map(x=>x.key) as StaffPermission[];
 const defaults:Record<StaffRole,StaffPermission[]> = {
- MANAGER:["dashboard","orders","kitchen","pos","payments","tables","service_requests","menu","qr","takeaway","reports","visitors"],
- CASHIER:["dashboard","orders","pos","payments"],
+ MANAGER:["dashboard","orders","all_orders","kitchen","pos","payments","tables","service_requests","menu","qr","takeaway","reports","visitors"],
+ CASHIER:["dashboard","orders","all_orders","pos","payments"],
  CHEF:["dashboard","kitchen"],
  WAITER:["dashboard","orders","payments","tables","service_requests"],
 };
