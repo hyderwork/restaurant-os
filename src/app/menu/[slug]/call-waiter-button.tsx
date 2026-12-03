@@ -44,7 +44,7 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
  },[open,request?.id,request?.status,slug,tableId,qrToken]);
  function close(){setOpen(false);setRequest(null);setError("");}
  return <>
-  <button type="button" onClick={()=>{setOpen(true);setError("");}} className="fixed bottom-24 right-4 z-[80] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-extrabold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
+  <button type="button" onClick={()=>{setOpen(true);setError("");}} className="public-menu-call-waiter inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-extrabold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
    <BellRing size={17}/> <span>Call Waiter</span>
   </button>
   {open&&<div className="fixed inset-0 z-[90] flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Request table service">
