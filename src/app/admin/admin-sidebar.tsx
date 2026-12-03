@@ -32,7 +32,7 @@ export default function AdminSidebar({ restaurant, role, logoUrl, permissions }:
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const pathname = usePathname();
-  const permissionByHref:Record<string,any>={"/admin":"dashboard","/admin/pos":"pos","/admin/orders":"orders","/admin/kitchen":"kitchen","/admin/menu":"menu","/admin/tables":"tables","/admin/qr":"qr","/admin/takeaway":"takeaway","/admin/reports":"reports","/admin/visitors":"visitors","/admin/settings":"settings"};
+  const permissionByHref:Record<string,any>={"/admin":"dashboard","/admin/pos":"pos","/admin/orders":"all_orders","/admin/kitchen":"kitchen","/admin/menu":"menu","/admin/tables":"tables","/admin/qr":"qr","/admin/takeaway":"takeaway","/admin/reports":"reports","/admin/visitors":"visitors","/admin/settings":"settings"};
   const visibleNav=nav.filter(({href})=>{
     if(["OWNER","ADMIN"].includes(role))return true;
     if(href==="/admin/staff")return false;
