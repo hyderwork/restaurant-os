@@ -2232,3 +2232,54 @@ html[data-theme="light"] .pos-workspace .pos-submit-button {
 }
 @media(min-width:641px){.guest-menu-modal-backdrop{align-items:center;padding:22px}.guest-menu-checkout{border-radius:25px}}
 @media(prefers-reduced-motion:reduce){.guest-menu-v2 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Sticky guest cart: pin to the viewport, independent of document flow */
+html body .guest-menu-v2 .guest-menu-cart-dock{
+ position:fixed!important;
+ inset:auto 0 0 0!important;
+ top:auto!important;
+ left:0!important;
+ right:0!important;
+ bottom:0!important;
+ z-index:999!important;
+ display:block!important;
+ width:100%!important;
+ margin:0!important;
+ transform:none!important;
+}
+html body .guest-menu-v2{
+ padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+.guest-menu-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.guest-menu-header-actions .guest-menu-context{max-width:none}
+.guest-menu-header-actions .public-menu-call-waiter{
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:39px!important;
+ padding:9px 13px!important;
+ border:1px solid #e6d9cc!important;
+ border-radius:999px!important;
+ background:#2b2723!important;
+ color:#fff!important;
+ font-size:10px!important;
+ font-weight:850!important;
+ box-shadow:0 4px 12px #2b27231c!important;
+ white-space:nowrap!important;
+}
+@media(max-width:640px){
+ html body .guest-menu-v2{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+ .guest-menu-header-actions{gap:6px}
+ .guest-menu-header-actions .guest-menu-context{max-width:112px;padding:7px 9px;font-size:8px}
+ .guest-menu-header-actions .public-menu-call-waiter{min-height:34px!important;padding:7px 9px!important;font-size:9px!important}
+ .guest-menu-header-actions .public-menu-call-waiter svg{width:14px;height:14px}
+ html body .guest-menu-v2 .guest-menu-cart-dock{padding:9px 13px calc(9px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){
+ .guest-menu-header-actions .guest-menu-context{max-width:86px}
+ .guest-menu-header-actions .public-menu-call-waiter{gap:5px!important;padding:7px 7px!important}
+}
