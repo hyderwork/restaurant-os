@@ -9,7 +9,9 @@ export default async function QRCodes(){
   m.supabase.from("qr_codes").select("id,table_id,token_value,active").eq("restaurant_id",m.restaurant_id)
  ]);
  const qrMap=new Map((qrs.data||[]).map((q:any)=>[q.table_id,q]));
- const base=(process.env.NEXT_PUBLIC_APP_URL||"https://restaurant-os-github.vercel.app").replace(/\/$/,"");
+ const deploymentHost=process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:null;
+ const configuredBase=process.env.NEXT_PUBLIC_APP_URL||"https://restaurant-os-custom.vercel.app";
+ const base=(process.env.VERCEL_ENV==="preview"&&deploymentHost?deploymentHost:configuredBase).replace(/\/$/,"");
  const restaurantSlug=(m.restaurants as unknown as {slug:string})?.slug;
  const cards=await Promise.all((tables.data||[]).map(async(t:any)=>{
   const qr:any=qrMap.get(t.id);const url=qr?.token_value?base+"/menu/"+restaurantSlug+"?table="+t.id+"&token="+qr.token_value:"";
