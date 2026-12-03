@@ -102,7 +102,7 @@ begin
   where sr.table_id=v_table.id and sr.created_at>now()-interval '45 seconds'
   order by sr.created_at desc limit 1;
   if found then
-    return jsonb_build_object('id',v_request.id,'status',v_request.status,'request_type',v_request.request_type,'existing',true);
+    raise exception 'Please wait a moment before sending another request.';
   end if;
 
   insert into public.service_requests(restaurant_id,table_id,request_type,customer_note)
@@ -120,6 +120,43 @@ begin
 end;
 $function$;
 
+
+create or replace function public.get_table_service_request_status(
+  p_slug text,
+  p_table_id uuid,
+  p_qr_token text,
+  p_request_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog
+as $function$
+declare
+  v_restaurant_id uuid;
+  v_status text;
+  v_type text;
+begin
+  if p_slug is null or p_table_id is null or p_qr_token is null or length(p_qr_token)<32 or p_request_id is null then
+    raise exception 'Invalid table service request';
+  end if;
+  select r.id into v_restaurant_id
+  from public.restaurants r
+  where r.slug=lower(trim(p_slug)) and r.status='ACTIVE';
+  if not found then raise exception 'Restaurant is unavailable'; end if;
+  if not exists (
+    select 1 from public.qr_codes q
+    where q.table_id=p_table_id and q.restaurant_id=v_restaurant_id and q.active=true
+      and q.token_hash=encode(extensions.digest(convert_to(p_qr_token,'UTF8'),'sha256'),'hex')
+  ) then raise exception 'Invalid table QR code'; end if;
+  select sr.status,sr.request_type into v_status,v_type
+  from public.service_requests sr
+  where sr.id=p_request_id and sr.restaurant_id=v_restaurant_id and sr.table_id=p_table_id;
+  if not found then raise exception 'Service request not found'; end if;
+  return jsonb_build_object('status',v_status,'request_type',v_type);
+end;
+$function$;
+
 revoke all on function public.create_table_service_request(text,uuid,text,text,text) from public;
 grant execute on function public.create_table_service_request(text,uuid,text,text,text) to anon, authenticated;
 
@@ -132,3 +169,6 @@ begin
     alter publication supabase_realtime add table public.service_requests;
   end if;
 end $$;
+
+revoke all on function public.get_table_service_request_status(text,uuid,text,uuid) from public;
+grant execute on function public.get_table_service_request_status(text,uuid,text,uuid) to anon, authenticated;
