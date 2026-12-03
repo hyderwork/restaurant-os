@@ -806,12 +806,12 @@ html[data-theme="light"] .marketing-page footer{background:#eef3f9;border-color:
 .public-menu-qty button:last-child{background:#f58b3e;color:#26170c}
 .public-menu-qty b{font-size:11px}
 .public-menu-empty{margin-top:20px;border:1px dashed #d9d0c3;border-radius:18px;padding:24px;text-align:center;color:#857b6f;font-size:12px;background:#fff9f1}
-.public-menu-cartbar{position:fixed;z-index:22;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #e0d9cf;background:#f8f5eeed;padding:13px max(18px,calc((100vw - 640px)/2 + 22px));backdrop-filter:blur(14px)}
+.public-menu-cartbar{position:fixed!important;z-index:100!important;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #e0d9cf;background:rgba(248,245,238,.97);padding:11px max(18px,calc((100vw - 640px)/2 + 22px)) calc(11px + env(safe-area-inset-bottom));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 -8px 28px rgba(35,28,18,.10);transform:none!important;}
 .public-menu-cart-summary{display:flex;flex-direction:column;gap:3px}
 .public-menu-cart-summary span{font-size:9px;color:#83796c;font-weight:700}
 .public-menu-cart-summary strong{font-size:15px;font-weight:950;color:#1c293a}
 .public-menu-cartbar>button{display:flex;align-items:center;justify-content:center;gap:14px;min-width:155px;border-radius:12px;background:#f58b3e;color:#24170e;padding:13px 18px;font-size:11px;font-weight:950;box-shadow:0 8px 18px #f58b3e22}
-.public-menu-cartbar>button span{font-size:17px}
+.public-menu-cartbar>button span{font-size:17px}.public-menu-cartbar>button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 @media(min-width:760px){.public-menu-content{padding-top:14px}.public-menu-hero{min-height:270px;padding:40px 34px 25px}.public-menu-hero h1{font-size:48px}.public-menu-product-image,.public-menu-product-placeholder{width:82px;height:82px}.public-menu-product{gap:16px;padding:16px 0}.public-menu-product-main h4{font-size:14px}.public-menu-product-description{font-size:11px}.public-menu-product-bottom strong{font-size:13px}.public-menu-cartbar{padding-left:max(24px,calc((100vw - 640px)/2 + 22px));padding-right:max(24px,calc((100vw - 640px)/2 + 22px))}}
 @media(max-width:420px){.public-menu-header{padding:19px 16px 11px}.public-menu-content{padding:9px 16px 24px}.public-menu-hero{min-height:220px;padding:28px 20px 18px;border-radius:21px}.public-menu-hero h1{font-size:34px}.public-menu-intro h2{font-size:24px}.public-menu-product-image,.public-menu-product-placeholder{width:62px;height:62px}.public-menu-product{gap:11px}.public-menu-cartbar{padding:12px 15px}.public-menu-cartbar>button{min-width:135px;padding:12px 14px}}
 
