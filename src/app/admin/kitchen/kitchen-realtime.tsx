@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
-import {BellRing,Check,Volume2,VolumeX,ChefHat,Clock3, X,Radio} from "lucide-react";
+import {BellRing,Check,Volume2,Radio} from "lucide-react";
 
 type Order=any;
 type Props={restaurantId:string;initialOrders:Order[];updateOrderStatus:(formData:FormData)=>void|Promise<void>;mode?:"ADMIN"|"CHEF"};
