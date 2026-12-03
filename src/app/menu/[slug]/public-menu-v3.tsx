@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
+import {createPortal} from "react-dom";
 import {ArrowRight,Clock,Leaf,MapPin,Minus,Plus,Search,ShoppingBag,Utensils,X} from "lucide-react";
 import CallWaiterButton from "./call-waiter-button";
 import {OrderTracking} from "./public-menu-client";
@@ -14,6 +15,7 @@ type CartLine={product:Product;quantity:number;note:string};
 
 export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{slug:string;tableId:string;token:string;mode?:"DINE_IN"|"TAKEAWAY"}){
  const supabase=useMemo(()=>createClient(),[]);
+ const [portalReady,setPortalReady]=useState(false);
  const [menu,setMenu]=useState<MenuData|null>(null);
  const [cart,setCart]=useState<Record<string,CartLine>>({});
  const [loading,setLoading]=useState(true);
@@ -27,6 +29,8 @@ export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{sl
  const [showCart,setShowCart]=useState(false);
  const [activeCategory,setActiveCategory]=useState("all");
  const [searchTerm,setSearchTerm]=useState("");
+
+ useEffect(()=>{setPortalReady(true);},[]);
 
  useEffect(()=>{
   let live=true;
@@ -145,9 +149,9 @@ export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{sl
    </section>
   </div>
 
-  <aside className="qr3-cart-dock" aria-label="Your order summary">
+  {portalReady&&createPortal(<aside className="qr3-cart-dock" aria-label="Your order summary">
    <div className="qr3-cart-inner"><div className="qr3-cart-summary"><span className="qr3-cart-icon"><ShoppingBag size={19}/></span><span><small>{count} {count===1?"item":"items"} in your order</small><strong>Rs. {subtotal.toLocaleString("en-PK")}</strong></span></div><button type="button" disabled={!count} onClick={()=>setShowCart(true)}>Review order <ArrowRight size={17}/></button></div>
-  </aside>
+  </aside>,document.body)}
 
   {showCart&&<div className="qr3-checkout-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setShowCart(false);}}>
    <section className="qr3-checkout" role="dialog" aria-modal="true" aria-labelledby="qr3-checkout-title">
