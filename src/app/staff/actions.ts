@@ -23,7 +23,7 @@ export async function staffUpdateOrder(f:FormData){
  if(error)throw new Error(error.message);
  const {error:historyError}=await db.from("order_status_history").insert({order_id:id,from_status:old.status,to_status:status,actor_user_id:m.user.id,note:status==="CANCELLED"?"Menu not available":"Updated from staff app"});
  if(historyError)throw new Error(historyError.message);
- ["/staff","/admin","/admin/orders","/admin/kitchen","/admin/tables"].forEach(revalidatePath);
+ ["/staff","/admin","/admin/orders","/admin/kitchen","/admin/tables"].forEach(path=>revalidatePath(path));
 }
 export async function staffConfirmPayment(f:FormData){
  const m=await requireStaffPermission("payments");
@@ -37,7 +37,7 @@ export async function staffConfirmPayment(f:FormData){
  }
  const {error}=await db.rpc("mark_order_payment_received",{p_order_id:id,p_method:method});
  if(error)throw new Error(error.message);
- ["/staff","/admin","/admin/orders","/admin/reports","/admin/tables"].forEach(revalidatePath);
+ ["/staff","/admin","/admin/orders","/admin/reports","/admin/tables"].forEach(path=>revalidatePath(path));
 }
 export async function staffUpdateServiceRequest(f:FormData){
  const m=await requireStaffPermission("service_requests");
