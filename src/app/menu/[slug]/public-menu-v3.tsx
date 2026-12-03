@@ -1,10 +1,11 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
-import {ArrowLeft,ArrowRight,Check,Clock,Leaf,MapPin,Minus,Plus,Search,ShoppingBag,Utensils, X} from "lucide-react";
+import {ArrowRight,Clock,Leaf,MapPin,Minus,Plus,Search,ShoppingBag,Utensils,X} from "lucide-react";
 import CallWaiterButton from "./call-waiter-button";
 import {OrderTracking} from "./public-menu-client";
 import {createClient} from "@/lib/supabase/client";
+import "./public-menu-v3.css";
 
 type Product={id:string;name:string;description:string|null;image_url:string|null;price:number;vegetarian:boolean;spice_level:number;prep_minutes:number;allergens:string[]};
 type Category={id:string;name:string;description:string|null;products:Product[]};
@@ -12,7 +13,7 @@ type MenuData={restaurant:{id:string;name:string;slug:string;currency:string;log
 type CartLine={product:Product;quantity:number;note:string};
 
 export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{slug:string;tableId:string;token:string;mode?:"DINE_IN"|"TAKEAWAY"}){
- const supabase=createClient();
+ const supabase=useMemo(()=>createClient(),[]);
  const [menu,setMenu]=useState<MenuData|null>(null);
  const [cart,setCart]=useState<Record<string,CartLine>>({});
  const [loading,setLoading]=useState(true);
