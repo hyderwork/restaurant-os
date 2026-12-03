@@ -2283,3 +2283,56 @@ html body .guest-menu-v2{
  .guest-menu-header-actions .guest-menu-context{max-width:86px}
  .guest-menu-header-actions .public-menu-call-waiter{gap:5px!important;padding:7px 7px!important}
 }
+
+
+/* Final viewport-layering correction: modal centered above the persistent cart */
+html body .guest-menu-v2 .service-request-overlay{
+ position:fixed!important;
+ inset:0!important;
+ z-index:1200!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:0!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ padding:16px!important;
+ padding-top:max(16px,env(safe-area-inset-top))!important;
+ padding-bottom:max(16px,env(safe-area-inset-bottom))!important;
+}
+html body .guest-menu-v2 .service-request-panel{
+ position:relative!important;
+ flex:0 1 auto!important;
+ width:min(100%,448px)!important;
+ max-width:448px!important;
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+ margin:auto!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ border-radius:24px!important;
+ padding:22px!important;
+ padding-bottom:max(22px,env(safe-area-inset-bottom))!important;
+ overscroll-behavior:contain!important;
+ -webkit-overflow-scrolling:touch;
+}
+html body .guest-menu-v2 .guest-menu-cart-dock{
+ position:fixed!important;
+ z-index:999!important;
+ bottom:0!important;
+}
+@media(max-width:640px){
+ html body .guest-menu-v2 .service-request-overlay{
+  padding:12px!important;
+  padding-top:max(12px,env(safe-area-inset-top))!important;
+  padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+ }
+ html body .guest-menu-v2 .service-request-panel{
+  width:100%!important;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  padding:18px!important;
+  border-radius:22px!important;
+ }
+}
