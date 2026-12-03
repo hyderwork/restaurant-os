@@ -45,7 +45,7 @@ export default function ServiceRequestsRealtime({restaurantId,initialRequests,up
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"service_requests",filter:"restaurant_id=eq."+restaurantId},(payload:any)=>{
     const row=payload.new as Request;
     setRequests(old=>row.status==="COMPLETED"||row.status==="CANCELLED"?old.filter(r=>r.id!==row.id):old.map(r=>r.id===row.id?{...r,...row}:r));
-    setIncoming(old=>old?.id===row.id&&row.status!=="PENDING"?null:old);
+    setIncoming((old:Request|null)=>old?.id===row.id&&row.status!=="PENDING"?null:old);
    })
    .subscribe();
   return()=>{active=false;stop();window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock);void supabase.current.removeChannel(channel);};
@@ -55,7 +55,7 @@ export default function ServiceRequestsRealtime({restaurantId,initialRequests,up
  async function move(id:string,status:"ACKNOWLEDGED"|"COMPLETED"){
   if(busyId)return;setBusyId(id);setError("");
   const fd=new FormData();fd.set("id",id);fd.set("status",status);
-  try{await updateRequest(fd);setRequests(old=>status==="COMPLETED"?old.filter(r=>r.id!==id):old.map(r=>r.id===id?{...r,status}:r));setIncoming(old=>old?.id===id?null:old);}
+  try{await updateRequest(fd);setRequests(old=>status==="COMPLETED"?old.filter(r=>r.id!==id):old.map(r=>r.id===id?{...r,status}:r));setIncoming((old:Request|null)=>old?.id===id?null:old);}
   catch(e){setError(e instanceof Error?e.message:"Could not update request.");}
   finally{setBusyId(null);}
  }
