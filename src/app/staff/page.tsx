@@ -20,7 +20,7 @@ export default async function StaffHome(){
   if(role==="CHEF"||(!canOrders&&canKitchen))q=q.in("status",["NEW","ACCEPTED","COOKING","READY"]);
   const {data,error}=await q;if(error)throw new Error(error.message);orders=data||[];
  }
- if(canKitchen&&!canOrders){
+ if(canKitchen&&!canOrders&&!canPayments&&!canRequests){
   return <section className="min-w-0"><div className="mb-5"><p className="text-[10px] font-black tracking-[.2em] text-orange-300">KITCHEN WORKSPACE</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Kitchen tickets</h2><p className="mt-2 text-sm text-slate-400">Incoming orders and preparation status.</p></div><KitchenRealtime restaurantId={m.restaurant_id} initialOrders={orders} updateOrderStatus={staffUpdateOrder} mode="CHEF"/></section>;
  }
  let serviceRequests:Order[]=[];
