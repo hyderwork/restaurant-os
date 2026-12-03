@@ -1,8 +1,8 @@
-import { requireRestaurant } from "@/lib/auth/tenant";
+import { requirePOS } from "@/lib/auth/tenant";
 import POSClient from "./pos-client";
 
 export default async function POSPage() {
-  const m = await requireRestaurant();
+  const m = await requirePOS();
   const [{ data: categories, error: categoryError }, { data: products, error: productError }, { data: tables, error: tableError }, { data: settings }] = await Promise.all([
     m.supabase.from("menu_categories").select("id,name").eq("restaurant_id", m.restaurant_id).eq("active", true).order("sort_order"),
     m.supabase.from("menu_products").select("id,name,description,image_url,base_price,category_id,vegetarian,prep_minutes").eq("restaurant_id", m.restaurant_id).eq("status", "ACTIVE").order("name"),
