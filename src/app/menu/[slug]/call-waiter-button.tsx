@@ -47,8 +47,8 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
   <button type="button" onClick={()=>{setOpen(true);setError("");}} className="public-menu-call-waiter inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-extrabold text-white shadow-xl shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
    <BellRing size={17}/> <span>Call Waiter</span>
   </button>
-  {open&&<div className="fixed inset-0 z-[90] flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Request table service">
-   <section className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 text-slate-900 shadow-2xl sm:rounded-3xl sm:p-6">
+  {open&&<div className="fixed inset-0 z-[1100] flex items-end justify-center bg-slate-950/65 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Request table service">
+   <section className="max-h-[calc(100dvh-12px)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-900 shadow-2xl sm:max-h-[90vh] sm:rounded-3xl sm:p-6">
     <div className="flex items-start justify-between gap-3">
      <div><p className="text-[10px] font-black tracking-[.2em] text-orange-600">TABLE SERVICE</p><h2 className="mt-1 text-2xl font-black">How can we help?</h2><p className="mt-1 text-xs text-slate-500">Table {tableNumber} · Your request goes straight to the waiter.</p></div>
      <button type="button" onClick={close} className="rounded-full bg-slate-100 p-2" aria-label="Close"><X size={18}/></button>
