@@ -1,8 +1,8 @@
-import {requireRestaurant} from "@/lib/auth/tenant";
+import {requireWorkspacePermission} from "@/lib/auth/tenant";
 import SalesReportClient from "./sales-report-client";
 
 export default async function Reports(){
- const m=await requireRestaurant();
+ const m=await requireWorkspacePermission("reports");
  const [subResult,restaurantResult]=await Promise.all([
   m.supabase.from("subscriptions").select("subscription_plans(name)").eq("restaurant_id",m.restaurant_id).in("status",["ACTIVE","TRIALING"]).maybeSingle(),
   m.supabase.from("restaurants").select("timezone").eq("id",m.restaurant_id).maybeSingle()

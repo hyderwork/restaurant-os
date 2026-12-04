@@ -12,7 +12,7 @@ export default async function AdminLayout({children}:{children:React.ReactNode})
  const {data:restaurantSettings}=m?.restaurant_id?await supabase.from("restaurant_settings").select("logo_url").eq("restaurant_id",m.restaurant_id).maybeSingle():{data:null};
  const logoUrl=restaurantSettings?.logo_url||null;
  return <div className="dashboard-shell min-h-screen md:flex md:h-dvh md:min-h-0 md:overflow-hidden">
-  <AdminSidebar restaurant={restaurant} role={m?.role||"OWNER"} logoUrl={logoUrl}/>
+  <AdminSidebar restaurant={restaurant} role={m?.role||"OWNER"} logoUrl={logoUrl} permissions={m?.permissions||{}}/>
   <section className="dashboard-content min-w-0 flex-1 md:flex md:h-dvh md:min-h-0 md:flex-col md:overflow-hidden">
    <header className="admin-topbar flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4 md:px-8">
     <div><p className="text-[10px] font-bold tracking-[.2em] text-slate-500">RESTAURANT WORKSPACE</p><p className="mt-1 text-sm font-semibold text-slate-200">{restaurant}</p></div>

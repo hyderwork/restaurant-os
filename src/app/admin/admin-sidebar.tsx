@@ -10,6 +10,7 @@ import {
   UserRoundCog, ChevronLeft, ChevronRight, LogOut, Sparkles
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
+import {hasStaffPermission} from "@/lib/auth/staff-permissions";
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -26,12 +27,18 @@ const nav = [
   { href: "/admin/staff", label: "Staff accounts", icon: UserRoundCog }
 ];
 
-export default function AdminSidebar({ restaurant, role, logoUrl }: { restaurant: string; role: string; logoUrl: string | null }) {
+export default function AdminSidebar({ restaurant, role, logoUrl, permissions }: { restaurant: string; role: string; logoUrl: string | null; permissions: unknown }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const pathname = usePathname();
-  const visibleNav=role==="CASHIER"?nav.filter(({href})=>href==="/admin/pos"):nav;
+  const permissionByHref:Record<string,any>={"/admin":"dashboard","/admin/pos":"pos","/admin/orders":"all_orders","/admin/kitchen":"kitchen","/admin/menu":"menu","/admin/tables":"tables","/admin/qr":"qr","/admin/takeaway":"takeaway","/admin/reports":"reports","/admin/visitors":"visitors","/admin/settings":"settings"};
+  const visibleNav=nav.filter(({href})=>{
+    if(["OWNER","ADMIN"].includes(role))return true;
+    if(href==="/admin/staff")return false;
+    const permission=permissionByHref[href];
+    return permission?hasStaffPermission(role,permissions,permission):false;
+  });
 
   return (
     <>

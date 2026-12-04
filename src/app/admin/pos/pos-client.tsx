@@ -9,9 +9,9 @@ type Category = { id: string; name: string };
 type Product = { id: string; name: string; description: string | null; image_url: string | null; base_price: number; category_id: string; vegetarian: boolean; prep_minutes: number };
 type Table = { id: string; number: string; name: string | null; status: string };
 
-export default function POSClient({ categories, products, tables, restaurantId, role, taxRate, serviceRate, taxInclusive }: {
+export default function POSClient({ categories, products, tables, restaurantId, role, taxRate, serviceRate, taxInclusive, canTakePayment }: {
   categories: Category[]; products: Product[]; tables: Table[]; restaurantId: string; role: string;
-  taxRate: number; serviceRate: number; taxInclusive: boolean;
+  taxRate: number; serviceRate: number; taxInclusive: boolean; canTakePayment: boolean;
 }) {
   const router = useRouter();
   const posRootRef = useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ export default function POSClient({ categories, products, tables, restaurantId, 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [pending, startTransition] = useTransition();
-  const canTakePayment = ["OWNER", "ADMIN", "MANAGER", "CASHIER"].includes(role);
+  
 
   const visibleProducts = useMemo(() => products.filter((p) =>
     (activeCategory === "all" || p.category_id === activeCategory) &&

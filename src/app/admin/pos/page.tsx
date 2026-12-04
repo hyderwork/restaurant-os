@@ -1,5 +1,6 @@
 import { requirePOS } from "@/lib/auth/tenant";
 import POSClient from "./pos-client";
+import {hasStaffPermission} from "@/lib/auth/staff-permissions";
 
 export default async function POSPage() {
   const m = await requirePOS();
@@ -18,6 +19,7 @@ export default async function POSPage() {
     tables={tables || []}
     restaurantId={m.restaurant_id}
     role={String(m.role)}
+    canTakePayment={hasStaffPermission(String(m.role),(m as any).permissions,"payments")}
     taxRate={Number(settings?.tax_rate || 0)}
     serviceRate={Number(settings?.service_charge_rate || 0)}
     taxInclusive={Boolean(settings?.tax_inclusive)}
