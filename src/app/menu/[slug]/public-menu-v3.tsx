@@ -1,12 +1,16 @@
 "use client";
 
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useState,useSyncExternalStore} from "react";
 import {createPortal} from "react-dom";
 import {ArrowRight,Clock,Leaf,MapPin,Minus,Plus,Search,ShoppingBag,Utensils,X} from "lucide-react";
 import CallWaiterButton from "./call-waiter-button";
 import {OrderTracking} from "./public-menu-client";
 import {createClient} from "@/lib/supabase/client";
 import "./public-menu-v3.css";
+
+const subscribeToMount=()=>()=>{};
+const getMountedSnapshot=()=>true;
+const getServerMountedSnapshot=()=>false;
 
 type Product={id:string;name:string;description:string|null;image_url:string|null;price:number;vegetarian:boolean;spice_level:number;prep_minutes:number;allergens:string[]};
 type Category={id:string;name:string;description:string|null;products:Product[]};
@@ -15,7 +19,7 @@ type CartLine={product:Product;quantity:number;note:string};
 
 export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{slug:string;tableId:string;token:string;mode?:"DINE_IN"|"TAKEAWAY"}){
  const supabase=useMemo(()=>createClient(),[]);
- const [portalReady,setPortalReady]=useState(false);
+ const portalReady=useSyncExternalStore(subscribeToMount,getMountedSnapshot,getServerMountedSnapshot);
  const [menu,setMenu]=useState<MenuData|null>(null);
  const [cart,setCart]=useState<Record<string,CartLine>>({});
  const [loading,setLoading]=useState(true);
@@ -30,7 +34,6 @@ export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{sl
  const [activeCategory,setActiveCategory]=useState("all");
  const [searchTerm,setSearchTerm]=useState("");
 
- useEffect(()=>{setPortalReady(true);},[]);
 
  useEffect(()=>{
   let live=true;

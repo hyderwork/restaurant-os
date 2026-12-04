@@ -1,8 +1,12 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useSyncExternalStore} from "react";
 import {createPortal} from "react-dom";
 import {BellRing,Check,Loader2,X} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
+
+const subscribeToMount=()=>()=>{};
+const getMountedSnapshot=()=>true;
+const getServerMountedSnapshot=()=>false;
 
 const options=[
  {value:"WAITER",label:"Call waiter",detail:"I need assistance",icon:"🔔"},
@@ -14,7 +18,7 @@ const options=[
 ] as const;
 
 export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slug:string;tableId:string;qrToken:string;tableNumber:string}){
- const [portalReady,setPortalReady]=useState(false);
+ const portalReady=useSyncExternalStore(subscribeToMount,getMountedSnapshot,getServerMountedSnapshot);
  const [open,setOpen]=useState(false);
  const [selected,setSelected]=useState<string>("WAITER");
  const [note,setNote]=useState("");
@@ -33,7 +37,6 @@ export default function CallWaiterButton({slug,tableId,qrToken,tableNumber}:{slu
   setRequest({id:String(data?.id||""),status:String(data?.status||"PENDING"),request_type:String(data?.request_type||selected)});
   setNote("");
  }
- useEffect(()=>{setPortalReady(true);},[]);
  useEffect(()=>{
   if(!open)return;
   const previous=document.body.style.overflow;

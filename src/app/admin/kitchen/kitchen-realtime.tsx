@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
-import {BellRing,Check,Volume2,VolumeX,ChefHat,Clock3, X,Radio} from "lucide-react";
+import {BellRing,Check,Volume2,Radio} from "lucide-react";
 
 type Order=any;
 type Props={restaurantId:string;initialOrders:Order[];updateOrderStatus:(formData:FormData)=>void|Promise<void>;mode?:"ADMIN"|"CHEF"};
@@ -30,6 +30,8 @@ export default function KitchenRealtime({restaurantId,initialOrders,updateOrderS
        if(order.status==="NEW")fresh.push(order);
      }
    }
+   // Merge refreshed server props into the active realtime cache; this is intentional prop-to-state synchronization.
+   // eslint-disable-next-line react-hooks/set-state-in-effect
    setOrders((current:Order[])=>{
      const merged=new Map<string,Order>();
      for(const order of current)merged.set(order.id,order);

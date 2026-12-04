@@ -63,6 +63,8 @@ export default function PublicMenuClient({slug,tableId,token,mode="DINE_IN"}:{sl
      .subscribe((status:string)=>{if(live&&status==="SUBSCRIBED")void refreshMenu();});
    return()=>{live=false;void supabase.removeChannel(channel);};
  },[slug,tableId,token,menu?.restaurant?.id]);
+ // Restore the customer's in-progress order after a reload; this is intentional session-storage hydration.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{try{const raw=sessionStorage.getItem("restaurantos:last-order:"+slug);if(raw){const saved=JSON.parse(raw);if(saved?.order&&Date.now()-saved.savedAt<4*60*60*1000)setDone(saved.order);else sessionStorage.removeItem("restaurantos:last-order:"+slug);}}catch{}},[slug]);
  useEffect(()=>{if(done){try{sessionStorage.setItem("restaurantos:last-order:"+slug,JSON.stringify({order:done,savedAt:Date.now()}));}catch{}}},[done,slug]);
  const lines=Object.values(cart);const subtotal=useMemo(()=>lines.reduce((sum,l)=>sum+Number(l.product.price)*l.quantity,0),[lines]);const count=lines.reduce((n,l)=>n+l.quantity,0);
