@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   LayoutDashboard, ClipboardList, Monitor, ChefHat, Utensils,
@@ -11,6 +11,10 @@ import {
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import {hasStaffPermission} from "@/lib/auth/staff-permissions";
+
+const subscribeToMount=()=>()=>{};
+const getMountedSnapshot=()=>true;
+const getServerMountedSnapshot=()=>false;
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -29,8 +33,7 @@ const nav = [
 
 export default function AdminSidebar({ restaurant, role, logoUrl, permissions }: { restaurant: string; role: string; logoUrl: string | null; permissions: unknown }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted=useSyncExternalStore(subscribeToMount,getMountedSnapshot,getServerMountedSnapshot);
   const pathname = usePathname();
   const permissionByHref:Record<string,any>={"/admin":"dashboard","/admin/pos":"pos","/admin/orders":"all_orders","/admin/kitchen":"kitchen","/admin/menu":"menu","/admin/tables":"tables","/admin/qr":"qr","/admin/takeaway":"takeaway","/admin/reports":"reports","/admin/visitors":"visitors","/admin/settings":"settings"};
   const visibleNav=nav.filter(({href})=>{

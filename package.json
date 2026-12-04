@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prebuild": "npm run lint",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
