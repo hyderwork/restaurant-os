@@ -327,8 +327,7 @@ begin
     'payment_received',coalesce(p_paid,false)
   );
 end
-$function$
-
+$function$;
 
 revoke all on function public.create_staff_order(uuid,text,uuid,text,text,text,text,text,numeric,numeric,jsonb,boolean,public.payment_method) from public,anon;
 grant execute on function public.create_staff_order(uuid,text,uuid,text,text,text,text,text,numeric,numeric,jsonb,boolean,public.payment_method) to authenticated;
